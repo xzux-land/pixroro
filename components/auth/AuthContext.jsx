@@ -40,6 +40,7 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useMessage } from '../MessageProvider';
 
 const STORAGE_KEY = 'pixro_login_state';
 
@@ -78,9 +79,11 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null); // 登录成功后的用户信息
   // 新注册账号首次登录 → 需要弹出「设置登录密码」弹窗（规范 [11-10]）
   const [needPassword, setNeedPasswordState] = useState(false);
-  const [toast, setToast] = useState('');
   const [fieldError, setFieldError] = useState({}); // { phone, code, password }
   const [loading, setLoading] = useState(false);
+
+  // 全局消息层（参考 antd message）：独立图层，不挤动页面内容
+  const message = useMessage();
 
   const setNeedPassword = useCallback((v) => {
     setNeedPasswordState(v);
@@ -119,16 +122,18 @@ export function AuthProvider({ children }) {
     return () => { cancelled = true; };
   }, []);
 
-  /** 顶部提示条（设计稿：错误时显示白色胶囊 + 红色感叹号） */
+  /**
+   * 顶部提示（设计稿：错误时显示白色胶囊 + 红色感叹号）
+   * 走全局消息层 —— 与当前页面不在同一图层，不会把表单往下挤。
+   */
   const showToast = useCallback((msg) => {
-    setToast(msg);
-  }, []);
+    message.error(msg);
+  }, [message]);
 
-  useEffect(() => {
-    if (!toast) return undefined;
-    const t = setTimeout(() => setToast(''), 2600);
-    return () => clearTimeout(t);
-  }, [toast]);
+  /** 成功提示：白色胶囊 + 绿色对勾 */
+  const showSuccess = useCallback((msg) => {
+    message.success(msg);
+  }, [message]);
 
   /** 规范 [11-03]：手机号输入后默认保存，切换登录模式/找回密码等都不清空 */
   const savePhone = useCallback((value) => {
@@ -374,6 +379,8 @@ export function AuthProvider({ children }) {
           await fetch('/api/auth/session', { method: 'POST', credentials: 'include' });
         } catch { /* ignore */ }
         setUser(null);
+        // 成功提示走全局消息层（与表单不在同一图层）
+        showSuccess('密码修改成功，请使用新密码登录');
         return { ok: true };
       } catch {
         showToast('网络异常，请稍后再试');
@@ -382,7 +389,7 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     },
-    [phone, validatePassword, showToast, applySession]
+    [phone, validatePassword, showToast, showSuccess, applySession]
   );
 
   /** 退出登录：通知后端销毁会话，清空本地状态并回到登录页 */
@@ -432,8 +439,8 @@ export function AuthProvider({ children }) {
       resetPassword,
       logout,
       loading,
-      toast,
       showToast,
+      showSuccess,
       fieldError,
       clearErrors,
       validatePhone,
@@ -444,7 +451,7 @@ export function AuthProvider({ children }) {
     [
       step, phone, savePhone, code, nickname, avatar, user, needPassword, setNeedPassword, loading,
       applySession, loginWithCode, loginWithPassword, resetPassword,
-      logout, toast, showToast, fieldError, clearErrors,
+      logout, showToast, showSuccess, fieldError, clearErrors,
       validatePhone, validateCode, validatePassword,
       saveLoginPassword, sendCode,
     ]

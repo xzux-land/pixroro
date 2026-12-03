@@ -1,5 +1,6 @@
 import './globals.css';
 import { AuthProvider } from '../components/auth/AuthContext';
+import { MessageProvider } from '../components/MessageProvider';
 
 export const metadata = {
   title: 'Pixroro',
@@ -10,8 +11,11 @@ export default function RootLayout({ children }) {
   return (
     <html lang="zh-CN">
       <body>
-        {/* 全局登录态：顶栏、侧栏、登录页共用同一份状态 */}
-        <AuthProvider>{children}</AuthProvider>
+        {/* 全局消息层：在 AuthProvider 外层，供登录态等全局状态共用 */}
+        <MessageProvider>
+          {/* 全局登录态：顶栏、侧栏、登录页共用同一份状态 */}
+          <AuthProvider>{children}</AuthProvider>
+        </MessageProvider>
       </body>
     </html>
   );

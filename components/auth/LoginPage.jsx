@@ -29,26 +29,6 @@ import { useAuth } from './AuthContext';
 
 /* ---------------- 通用零件 ---------------- */
 
-/**
- * 顶部错误提示（设计稿：白色圆角胶囊 + 红色实心圆感叹号 + 深灰文字）
- * 实测：胶囊底 #fff、图标 #ff6565、文字 #1c1c1c
- */
-function TopBanner({ text }) {
-  if (!text) return null;
-  return (
-    <div className="lg-banner" role="alert">
-      <span className="lg-banner-dot">
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-          <rect x="1" y="1" width="22" height="22" rx="11" fill="#ff6565" />
-          <rect x="11.4" y="6" width="1.8" height="8" rx="0.9" fill="#fff" />
-          <circle cx="12.3" cy="17.2" r="1.1" fill="#fff" />
-        </svg>
-      </span>
-      <span>{text}</span>
-    </div>
-  );
-}
-
 /** 眼睛图标（带斜杠 = 隐藏态） */
 function EyeIcon({ off }) {
   return (
@@ -385,7 +365,7 @@ function ResetPasswordStep({ onBack, onDone }) {
 /* ---------------- 主体 ---------------- */
 
 export default function LoginPage() {
-  const { step, setStep, toast, user } = useAuth();
+  const { step, setStep, user } = useAuth();
   const router = useRouter();
 
   // 已登录则直接回首页
@@ -432,7 +412,6 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-bg" />
       <div className="login-card">
-        <TopBanner text={toast} />
         <div className="login-form">{body}</div>
       </div>
     </div>

@@ -14,7 +14,7 @@ const menus = [
 ];
 
 export default function TopBar({ active = 'home', onSearch = () => {}, showSearch = true, keyword }) {
-  const { user, logout, toast } = useAuth();
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -89,9 +89,6 @@ export default function TopBar({ active = 'home', onSearch = () => {}, showSearc
           </div>
         )}
       </div>
-
-      {/* 全局提示条 */}
-      {toast && <div className="nav-toast">{toast}</div>}
     </header>
   );
 }

@@ -14,7 +14,7 @@ import { useAuth } from '../components/auth/AuthContext';
 export default function Home() {
   const [keyword, setKeyword] = useState('');
   const [wfTab, setWfTab] = useState('hot');
-  const { needPassword, setNeedPassword, saveLoginPassword, showToast } = useAuth();
+  const { needPassword, setNeedPassword, saveLoginPassword, showSuccess } = useAuth();
 
   useEffect(() => {
     // 直接带 ?tab=follow 打开首页时也能切到关注列表
@@ -113,12 +113,12 @@ export default function Home() {
             const res = await saveLoginPassword(password);
             if (!res.ok) return;
             setNeedPassword(false);
-            showToast('密码设置成功，下次可用手机号和密码登录');
+            showSuccess('密码设置成功，下次可用手机号和密码登录');
           }}
           onSkip={() => {
             // 规范 [11-12]：点击跳过进入首页，后续在「我的-设置」里设置
             setNeedPassword(false);
-            showToast('可在「我的 - 设置」中设置登录密码');
+            showSuccess('可在「我的 - 设置」中设置登录密码');
           }}
         />
       )}

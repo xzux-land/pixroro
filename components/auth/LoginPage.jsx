@@ -375,9 +375,9 @@ function ResetPasswordStep({ onBack, onDone }) {
         更改密码
       </button>
 
+      {/* 设计稿「更改密码」状态底部只有「返回登录」，无协议区
+          （改密属登录后操作，不涉及"新用户可直接登录"） */}
       <button type="button" className="lg-link" onClick={onBack}>返回登录</button>
-
-      <AgreementRow />
     </>
   );
 }

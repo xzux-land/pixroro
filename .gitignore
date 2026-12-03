@@ -10,3 +10,9 @@ dist/
 .vercel/
 *.tsbuildinfo
 next-env.d.ts
+
+# WorkBuddy 工作区数据（记忆、截图等，不入库）
+.workbuddy/
+
+# npm lockfile（仓库用 pnpm）
+package-lock.json

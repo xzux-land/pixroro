@@ -434,3 +434,515 @@ input, select { font-family: inherit; outline: none; }
   background: #fff6f2; color: #c4552f; font-size: 13px;
 }
 .from-banner a { color: var(--brand); text-decoration: underline; margin-left: 8px; }
+
+/* ============================================================
+   登录 / 注册
+   对应 Figma「Pathooon → 登录/注册（第一次）」画板 node-id 2557-1970
+   画板 1920×1080；表单列 347px 居中；顶部居中一团浅蓝辉光
+   ============================================================ */
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 24px;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* 背景：顶部居中的浅蓝辉光，向四周与下方淡出至纯白
+   （画板测量：中心 x=926，y=87 处 #d0f0ff，y=247 后为纯白，横向覆盖约 38% 宽度） */
+.login-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    760px 280px at 50% 0%,
+    #d0f0ff 0%,
+    rgba(208, 240, 255, 0) 100%
+  );
+}
+
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 397px;
+}
+
+/* 画板：标题 ink top 226/1080 = 20.9vh */
+.login-form { padding-top: 20.9vh; }
+
+/* 顶部错误提示条
+   设计稿实测：白色胶囊 + 红色实心圆感叹号（#ff6565）+ 文字 #1c1c1c */
+.lg-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+  color: #1c1c1c;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 11px 22px;
+  margin: 0 auto 46px;
+  box-shadow: 0 6px 20px rgba(40, 60, 100, 0.12);
+}
+.lg-banner-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+  width: 18px; height: 18px;
+}
+
+/* 标题「欢迎使用Pixroro」：画板测量 字号≈30px、ink 高 29px、居中 */
+.lg-title {
+  margin: 0 0 123px;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  line-height: 1.15;
+  text-align: center;
+  color: #1c1c1c;
+}
+
+/* 标签「手机号登录」：画板测量 字号≈16px、ink 高 15px、左对齐 */
+.lg-label {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1c1c1c;
+  margin-bottom: 43px;
+}
+
+/* 输入框：画板测量 高 40px、边框 #ebebeb、白底、圆角≈8px
+   输入框①左内边距 25px（含 +86），输入框②左内边距 12px */
+.lg-input-wrap {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lg-input-wrap:focus-within {
+  border-color: #c9d4e6;
+  box-shadow: 0 0 0 3px rgba(90, 79, 243, 0.07);
+}
+.lg-input-wrap.has-error { border-color: #e05b52; }
+.lg-input-wrap.has-error:focus-within {
+  border-color: #e05b52;
+  box-shadow: 0 0 0 3px rgba(224, 91, 82, 0.08);
+}
+
+/* +86 与竖线分隔符（画板：+86 ink #3c3c3c，右侧 1px #e8e8e8 竖线） */
+.lg-prefix {
+  font-size: 13px;
+  color: #3c3c3c;
+  font-weight: 500;
+  margin-right: 15px;
+  flex: 0 0 auto;
+}
+.lg-prefix-divider {
+  width: 1px;
+  height: 20px;
+  background: #e8e8e8;
+  margin-right: 12px;
+  flex: 0 0 1px;
+}
+
+.lg-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1c1c1c;
+}
+.lg-input::placeholder { color: #d2d2d2; }
+
+/* 验证码行：输入框 237px + 间隙 8px + 「获取验证码」按钮 102px（画板实测） */
+.lg-code-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+.lg-code-wrap { flex: 0 0 285px; }
+
+/* 「获取验证码」按钮：画板为描边按钮（白底 + #ebebeb 边框），非填充 */
+.lg-code-btn {
+  flex: 0 0 104px;
+  height: 46px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #e6e6e6;
+  font-size: 13px;
+  font-weight: 500;
+  color: #606060;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.lg-code-btn:hover:not(:disabled) { border-color: #c9d4e6; color: #1c1c1c; }
+.lg-code-btn:disabled { color: #b4b4b4; cursor: not-allowed; }
+
+.lg-code-hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: #7a7a7a;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 主按钮「登录/注册」：画板测量 高 40px、底色 #1c1c1c、圆角≈8px
+   位置：验证码行底部 517 → 按钮顶部 555，间距 38px */
+.lg-primary {
+  width: 100%;
+  height: 46px;
+  margin-top: 47px;
+  border-radius: 6px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.15s, transform 0.1s;
+}
+.lg-primary:hover { background: #000; }
+.lg-primary:active { transform: translateY(1px); }
+
+.lg-link {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #7a7a7a;
+  transition: color 0.15s;
+}
+.lg-link:hover { color: #1c1c1c; }
+
+/* 协议区：画板测量 按钮底部 593 → 提示文字 714，间距 121px
+   提示文字 #606060 / 14px，链接行 #d2d2d2 / 12px */
+.lg-agreement { margin-top: 118px; text-align: center; }
+.lg-notice {
+  display: block;
+  font-size: 14px;
+  color: #606060;
+  margin-bottom: 22px;
+}
+.lg-agreement-text {
+  font-size: 12px;
+  color: #d2d2d2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.lg-agreement-item { display: inline-flex; align-items: center; gap: 10px; }
+.lg-agreement-sep { color: #d2d2d2; }
+.lg-agreement-text a { color: inherit; transition: color 0.15s; }
+.lg-agreement-text a:hover { color: #7a7a7a; }
+
+/* -------- 头像选择（资料页） -------- */
+.lg-avatar-row {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 28px;
+}
+.lg-avatar-picker {
+  position: relative;
+  width: 108px; height: 108px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #eef3fb, #dfe8f6);
+  border: 1px solid #e2e8f3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: box-shadow 0.15s, transform 0.1s;
+}
+.lg-avatar-picker:hover {
+  box-shadow: 0 8px 22px rgba(40, 60, 110, 0.14);
+  transform: translateY(-1px);
+}
+.lg-avatar-picker img { width: 100%; height: 100%; object-fit: cover; }
+.lg-avatar-ph { font-size: 34px; font-weight: 800; color: #b9c4d6; }
+.lg-avatar-edit {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 5px 0;
+  text-align: center;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(28, 28, 28, 0.62);
+}
+.lg-field-tip { margin-top: 10px; font-size: 12px; color: #7a7a7a; }
+
+/* -------- 顶栏登录态：用户菜单 -------- */
+.user-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 20px;
+  transition: background 0.15s;
+}
+.user-trigger:hover { background: #f4f5f9; }
+.user-trigger .avatar { overflow: hidden; }
+.user-trigger .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-meta { text-align: left; }
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 178px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  z-index: 60;
+}
+.user-area { position: relative; }
+.um-phone {
+  padding: 8px 10px 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.um-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--text);
+  transition: background 0.13s;
+}
+.um-item:hover { background: #f4f5f9; }
+.um-logout { color: #d0382f; }
+.um-logout:hover { background: #fdeeee; }
+
+/* ============================================================
+   「设置登录密码」弹窗
+   对应 Figma「Pathooon → 设置登录密码」画板
+   实测：白色大圆角卡片、标题 #1c1c1c/34px、副标题 #a4a4a4、
+        眼睛图标 #6d6d6d（带斜杠）、按钮 #1c1c1c、跳过 #606060
+   ============================================================ */
+
+.pw-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 26, 32, 0.42);
+  backdrop-filter: blur(2px);
+  animation: pw-fade-in 0.18s ease;
+}
+
+@keyframes pw-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pw-modal {
+  position: relative;
+  width: min(560px, calc(100vw - 48px));
+  background: #fff;
+  border-radius: 24px;
+  padding: 44px 48px 40px;
+  box-shadow: 0 24px 70px rgba(20, 24, 40, 0.28);
+  animation: pw-slide-up 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pw-slide-up {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 右上角「跳过」 */
+.pw-skip {
+  position: absolute;
+  top: 34px;
+  right: 40px;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  font-size: 17px;
+  color: #606060;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.pw-skip:hover { color: #1c1c1c; }
+
+.pw-title {
+  margin: 0 0 10px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  color: #1c1c1c;
+}
+
+.pw-subtitle {
+  margin: 0 0 34px;
+  font-size: 19px;
+  color: #a4a4a4;
+  line-height: 1.5;
+}
+
+/* 密码输入框 */
+.pw-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.pw-input {
+  width: 100%;
+  height: 56px;
+  padding: 0 54px 0 20px;
+  border-radius: 12px;
+  border: 1px solid #e6e6e6;
+  background: #fff;
+  outline: none;
+  font-size: 15px;
+  color: #1c1c1c;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pw-input::placeholder { color: #c4c4c4; }
+.pw-input:focus {
+  border-color: #c9d4e6;
+  box-shadow: 0 0 0 3px rgba(90, 79, 243, 0.07);
+}
+
+/* 眼睛图标（隐藏态：带斜杠） */
+.pw-eye-btn {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px; height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #6d6d6d;
+  cursor: pointer;
+}
+.pw-eye-btn:hover { color: #1c1c1c; }
+
+.pw-error {
+  margin: -4px 0 14px;
+  font-size: 13px;
+  color: #d0382f;
+}
+
+/* 「完成设置」按钮 */
+.pw-submit {
+  width: 100%;
+  height: 54px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 12px;
+  background: #1c1c1c;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+.pw-submit:hover { background: #000; }
+.pw-submit:active { transform: translateY(1px); }
+
+@media (max-width: 640px) {
+  .pw-modal { padding: 32px 24px 28px; border-radius: 20px; }
+  .pw-title { font-size: 26px; }
+  .pw-subtitle { font-size: 15px; }
+  .pw-skip { top: 24px; right: 24px; font-size: 15px; }
+}
+
+/* -------- 密码输入框（带眼睛图标） -------- */
+.lg-pwd-wrap { margin-top: 15px; position: relative; }
+.lg-pwd-wrap--reset { margin-top: 15px; }
+.lg-pwd-wrap .lg-input { padding-right: 48px; }
+
+.lg-eye-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px; height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #9aa0b2;
+  cursor: pointer;
+}
+.lg-eye-btn:hover { color: #4a5165; }
+.lg-eye { display: block; }
+
+/* -------- 3D IP 形象（浮在「登录/注册」按钮上） -------- */
+.lg-btn-ip {
+  position: relative;
+  margin-top: 47px;
+}
+.lg-btn-ip .lg-primary { margin-top: 0; }
+
+.lg-ip {
+  position: absolute;
+  left: 26%;
+  bottom: -30px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #f3f6fb, #dde5f0);
+  border: 2px solid #fff;
+  box-shadow: 0 6px 18px rgba(30, 40, 70, 0.18);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.lg-ip-head {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #ffb26b, #ff7a59);
+  position: absolute;
+  top: 8px;
+}
+.lg-ip-body {
+  width: 38px; height: 24px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(140deg, #7c6cf6, #5a4ff3);
+  position: absolute;
+  bottom: 0;
+}
+
+/* -------- 切换登录方式 / 忘记密码 -------- */
+.lg-switch-row {
+  margin-top: 133px;
+}
+.lg-switch-row--split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lg-switch-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: #4a5165;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.lg-switch-link:hover { color: var(--brand); }

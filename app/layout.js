@@ -1,4 +1,5 @@
 import './globals.css';
+import { AuthProvider } from '../components/auth/AuthContext';
 
 export const metadata = {
   title: 'Pixroro',
@@ -8,7 +9,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="zh-CN">
-      <body>{children}</body>
+      <body>
+        {/* 全局登录态：顶栏、侧栏、登录页共用同一份状态 */}
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }

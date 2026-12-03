@@ -8,10 +8,13 @@ import Sidebar from '../components/Sidebar';
 import TopBar from '../components/TopBar';
 import Waterfall from '../components/Waterfall';
 import { assets, collections } from '../lib/mock';
+import SetPasswordModal from '../components/auth/SetPasswordModal';
+import { useAuth } from '../components/auth/AuthContext';
 
 export default function Home() {
   const [keyword, setKeyword] = useState('');
   const [wfTab, setWfTab] = useState('hot');
+  const { needPassword, setNeedPassword, completeLogin, showToast } = useAuth();
 
   useEffect(() => {
     // 直接带 ?tab=follow 打开首页时也能切到关注列表
@@ -102,6 +105,22 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* 新注册账号首次登录 → 提示设置登录密码（规范 [11-10]） */}
+      {needPassword && (
+        <SetPasswordModal
+          onComplete={() => {
+            setNeedPassword(false);
+            completeLogin({ hasPassword: true, isNewUser: true });
+            showToast('密码设置成功，下次可用手机号和密码登录');
+          }}
+          onSkip={() => {
+            // 规范 [11-12]：点击跳过进入首页，后续在「我的-设置」里设置
+            setNeedPassword(false);
+            showToast('可在「我的 - 设置」中设置登录密码');
+          }}
+        />
+      )}
     </div>
   );
 }

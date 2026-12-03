@@ -54,12 +54,14 @@ export default function SetPasswordModal({ onComplete, onSkip }) {
   const [error, setError] = useState('');
   const pwdRef = useRef(null);
 
-  const submit = () => {
+  const submit = async () => {
     const strength = checkPasswordStrength(pwd);
     if (strength) { setError(strength); return; }
     if (pwd !== pwd2) { setError('两次输入的密码不一致'); return; }
     setError('');
-    onComplete(pwd);
+    const res = await onComplete(pwd);
+    // 后端返回失败时保留弹窗，显示错误
+    if (res && res.ok === false) setError(res.msg || '密码设置失败');
   };
 
   return (

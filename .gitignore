@@ -16,3 +16,6 @@ next-env.d.ts
 
 # npm lockfile（仓库用 pnpm）
 package-lock.json
+
+# SQLite 数据文件
+.data/

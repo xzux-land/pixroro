@@ -99,7 +99,7 @@ function PhoneCodeStep({ onNext, onSwitch }) {
   const {
     phone, savePhone, code, setCode,
     validatePhone, validateCode, fieldError,
-    sendCode,
+    sendCode, loginWithCode,
   } = useAuth();
   const [seconds, setSeconds] = useState(0);
   const [touched, setTouched] = useState(false);
@@ -108,13 +108,14 @@ function PhoneCodeStep({ onNext, onSwitch }) {
 
   useEffect(() => () => clearInterval(timerRef.current), []);
 
-  const requestCode = () => {
+  const requestCode = async () => {
     if (seconds > 0) return;
     // 规范 [11-03]：先验证手机号，通过后才允许发验证码
     if (!validatePhone(phone)) return;
-    const sent = sendCode();
-    // 原型演示：直接展示验证码；真实项目由短信下发
-    setHint(sent);
+    const res = await sendCode('login');
+    if (!res.ok) return;
+    // 演示环境：后端把验证码一并返回，方便验收；生产环境不会有该字段
+    if (res.code) setHint(res.code);
     setSeconds(60);
     timerRef.current = setInterval(() => {
       setSeconds((s) => {
@@ -124,11 +125,10 @@ function PhoneCodeStep({ onNext, onSwitch }) {
     }, 1000);
   };
 
-  const submit = () => {
+  const submit = async () => {
     setTouched(true);
-    if (!validatePhone(phone)) return;
-    if (!validateCode(code)) return;
-    onNext();
+    const res = await loginWithCode(code);
+    if (res.ok) onNext();
   };
 
   return (
@@ -193,17 +193,17 @@ function PhoneCodeStep({ onNext, onSwitch }) {
 function PasswordStep({ onSwitch, onForgot }) {
   const {
     phone, savePhone,
-    validatePhone, validateLoginPassword, fieldError,
+    validatePhone, validatePassword, fieldError,
+    loginWithPassword,
   } = useAuth();
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const submit = () => {
+  const submit = async () => {
     setTouched(true);
-    if (!validatePhone(phone)) return;
-    if (!validateLoginPassword(password)) return;
-    onSwitch('done');
+    const res = await loginWithPassword(password);
+    if (res.ok) onSwitch('done');
   };
 
   return (
@@ -271,7 +271,7 @@ function ResetPasswordStep({ onBack, onDone }) {
   const {
     phone, savePhone, code, setCode,
     validateCode, validatePassword, fieldError, showToast, sendCode,
-    saveLoginPassword,
+    resetPassword,
   } = useAuth();
   const [password, setPassword] = useState('');
   const [seconds, setSeconds] = useState(0);
@@ -283,14 +283,15 @@ function ResetPasswordStep({ onBack, onDone }) {
 
   const isPhoneOk = (v) => /^1[3-9]\d{9}$/.test(String(v || '').trim());
 
-  const requestCode = () => {
+  const requestCode = async () => {
     if (seconds > 0) return;
     if (!isPhoneOk(phone)) {
       showToast('请输入正确的手机号码');
       return;
     }
-    const sent = sendCode();
-    setHint(sent);
+    const res = await sendCode('reset');
+    if (!res.ok) return;
+    if (res.code) setHint(res.code);
     setSeconds(60);
     timerRef.current = setInterval(() => {
       setSeconds((s) => {
@@ -300,16 +301,15 @@ function ResetPasswordStep({ onBack, onDone }) {
     }, 1000);
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!isPhoneOk(phone)) {
       showToast('请输入正确的手机号码');
       return;
     }
     if (!validateCode(code)) return;
-    if (!validatePassword(password)) return;
     // 规范 [11-10]：密码修改后，账号自动保存，带到手机号输入框
-    saveLoginPassword(password);
-    onDone();
+    const res = await resetPassword(code, password);
+    if (res.ok) onDone();
   };
 
   return (
@@ -385,7 +385,7 @@ function ResetPasswordStep({ onBack, onDone }) {
 /* ---------------- 主体 ---------------- */
 
 export default function LoginPage() {
-  const { step, setStep, completeLogin, toast, user, setNeedPassword } = useAuth();
+  const { step, setStep, toast, user } = useAuth();
   const router = useRouter();
 
   // 已登录则直接回首页
@@ -393,23 +393,12 @@ export default function LoginPage() {
     if (user) router.replace('/');
   }, [user, router]);
 
-  /**
-   * 验证码登录成功 → 新账号需设置登录密码
-   * 规范 [11-10]：验证码输入完成后，进入首页并提示用户去设置密码
-   */
-  const afterCodeLogin = () => {
-    completeLogin({ isNewUser: true, hasPassword: false });
-    setNeedPassword(true);
-    router.push('/');
-  };
-
   const body = (() => {
     if (step === 'pwd') {
       return (
         <PasswordStep
           onSwitch={(to) => {
             if (to === 'done') {
-              completeLogin({ hasPassword: true });
               router.push('/');
             } else {
               setStep(to);
@@ -425,12 +414,18 @@ export default function LoginPage() {
           onBack={() => setStep('pwd')}
           onDone={() => {
             // 规范 [11-10]：密码修改后账号自动保存，带回手机号输入框
+            // 回到「手机密码登录」页，用新密码登录
             setStep('pwd');
           }}
         />
       );
     }
-    return <PhoneCodeStep onNext={afterCodeLogin} onSwitch={() => setStep('pwd')} />;
+    return (
+      <PhoneCodeStep
+        onNext={() => router.push('/')}
+        onSwitch={() => setStep('pwd')}
+      />
+    );
   })();
 
   return (

@@ -14,7 +14,7 @@ import { useAuth } from '../components/auth/AuthContext';
 export default function Home() {
   const [keyword, setKeyword] = useState('');
   const [wfTab, setWfTab] = useState('hot');
-  const { needPassword, setNeedPassword, completeLogin, showToast } = useAuth();
+  const { needPassword, setNeedPassword, saveLoginPassword, showToast } = useAuth();
 
   useEffect(() => {
     // 直接带 ?tab=follow 打开首页时也能切到关注列表
@@ -109,9 +109,10 @@ export default function Home() {
       {/* 新注册账号首次登录 → 提示设置登录密码（规范 [11-10]） */}
       {needPassword && (
         <SetPasswordModal
-          onComplete={() => {
+          onComplete={async (password) => {
+            const res = await saveLoginPassword(password);
+            if (!res.ok) return;
             setNeedPassword(false);
-            completeLogin({ hasPassword: true, isNewUser: true });
             showToast('密码设置成功，下次可用手机号和密码登录');
           }}
           onSkip={() => {

@@ -3,6 +3,16 @@
 /**
  * 登录/注册状态管理
  *
+ * 数据来源：真实后端 API（app/api/auth/*）
+ *   - POST /api/auth/sms/send       发短信验证码
+ *   - POST /api/auth/login/code     手机号 + 验证码登录（未注册自动注册）
+ *   - POST /api/auth/login/password 手机号 + 密码登录
+ *   - POST /api/auth/password/reset 忘记密码 → 重置
+ *   - POST /api/auth/password       设置登录密码
+ *   - GET/POST /api/auth/session    查询当前用户 / 退出登录
+ *
+ * 会话用 HttpOnly Cookie 承载 token，前端不直接接触 token。
+ *
  * 设计依据：Figma「Pathooon → 登录/注册（第一次）」画板
  *          node-id 2557-1970（1920×1080 桌面画板）
  *
@@ -65,44 +75,48 @@ export function AuthProvider({ children }) {
   const [code, setCode] = useState('');
   const [nickname, setNickname] = useState('');
   const [avatar, setAvatar] = useState(null);
-  // 已设置的登录密码（演示环境本地保存；真实项目由服务端保管）
-  const [loginPassword, setLoginPassword] = useState('');
   const [user, setUser] = useState(null); // 登录成功后的用户信息
   // 新注册账号首次登录 → 需要弹出「设置登录密码」弹窗（规范 [11-10]）
-  // 用 localStorage 持久化：登录页跳转首页会整页刷新，内存态会丢
   const [needPassword, setNeedPasswordState] = useState(false);
+  const [toast, setToast] = useState('');
+  const [fieldError, setFieldError] = useState({}); // { phone, code, password }
+  const [loading, setLoading] = useState(false);
 
   const setNeedPassword = useCallback((v) => {
     setNeedPasswordState(v);
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const prev = raw ? JSON.parse(raw) : {};
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...prev, needPassword: Boolean(v) }));
-    } catch {
-      /* ignore */
-    }
   }, []);
-  const [toast, setToast] = useState('');
-  const [fieldError, setFieldError] = useState({}); // { phone, code }
 
-  // 恢复上次登录态
+  /**
+   * 启动时恢复会话
+   * 优先用 Cookie 里的 token 问后端要用户信息；失败则退回本地保存的手机号。
+   */
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const saved = JSON.parse(raw);
-      // 规范 [11-03]：手机号输入后默认保存 —— 即使已退出登录，切换回登录页仍保留
-      if (saved.phone) setPhone(saved.phone);
-      if (saved.nickname) setNickname(saved.nickname);
-      if (saved.loginPassword) setLoginPassword(saved.loginPassword);
-      if (saved.user) {
-        setUser(saved.user);
-        setAvatar(saved.avatar || null);
+    let cancelled = false;
+    (async () => {
+      // 先恢复本地保存的手机号（规范 [11-03]：切换登录方式/找回密码都不清空）
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.phone) setPhone(saved.phone);
+        }
+      } catch { /* ignore */ }
+
+      // 再问后端当前是否已登录
+      try {
+        const r = await fetch('/api/auth/session', { credentials: 'include' });
+        const data = await r.json();
+        if (!cancelled && data?.user) {
+          setUser(data.user);
+          setNickname(data.user.nickname || '');
+          setAvatar(data.user.avatar || null);
+          if (data.user.phone) setPhone(data.user.phone);
+        }
+      } catch {
+        /* 后端不可用时保持未登录态 */
       }
-      if (saved.needPassword) setNeedPasswordState(true);
-    } catch {
-      /* 忽略解析错误 */
-    }
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   /** 顶部提示条（设计稿：错误时显示白色胶囊 + 红色感叹号） */
@@ -144,22 +158,46 @@ export function AuthProvider({ children }) {
     [showToast]
   );
 
-  /** 验证码错误提示（设计稿文案：「验证码错误」）
-   *  演示环境用本地下发的验证码做比对（真实项目走服务端校验）。
-   *  注意：只查格式是错的 —— 任意 6 位数字都能通过，等于没校验。
+  /**
+   * 发送短信验证码
+   * @param scene 'login' 登录/注册 | 'reset' 忘记密码
+   * @returns {Promise<{ok:boolean, code?:string, msg?:string}>}
    */
-  const [sentCode, setSentCode] = useState('');
+  const sendCode = useCallback(
+    async (scene = 'login') => {
+      if (!isValidPhone(phone)) {
+        setFieldError((e) => ({ ...e, phone: '请输入正确的手机号码' }));
+        showToast('请输入正确的手机号码');
+        return { ok: false };
+      }
+      setLoading(true);
+      try {
+        const r = await fetch('/api/auth/sms/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ phone, scene }),
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok) {
+          showToast(data.message || '验证码发送失败');
+          return { ok: false, msg: data.message };
+        }
+        return { ok: true, code: data.devCode };
+      } catch {
+        showToast('网络异常，请稍后再试');
+        return { ok: false, msg: '网络异常' };
+      } finally {
+        setLoading(false);
+      }
+    },
+    [phone, showToast]
+  );
 
-  const sendCode = useCallback(() => {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setSentCode(code);
-    return code;
-  }, []);
-
+  /** 验证码格式校验（真正的正确性由后端校验） */
   const validateCode = useCallback(
     (value) => {
-      const v = String(value || '').trim();
-      if (!/^\d{6}$/.test(v) || (sentCode && v !== sentCode)) {
+      if (!/^\d{6}$/.test(String(value || '').trim())) {
         setFieldError((e) => ({ ...e, code: '验证码错误' }));
         showToast('验证码错误');
         return false;
@@ -167,7 +205,7 @@ export function AuthProvider({ children }) {
       setFieldError((e) => ({ ...e, code: undefined }));
       return true;
     },
-    [showToast, sentCode]
+    [showToast]
   );
 
   /** 密码强度校验：8–24 位，至少包含 1 个大写字母和 1 个符号 */
@@ -189,86 +227,187 @@ export function AuthProvider({ children }) {
     [showToast]
   );
 
-  /** 密码登录校验 */
-  const validateLoginPassword = useCallback(
-    (value) => {
-      if (!validatePassword(value)) return false;
-      if (loginPassword && value !== loginPassword) {
-        setFieldError((e) => ({ ...e, password: '密码错误' }));
-        showToast('密码错误');
-        return false;
-      }
-      return true;
-    },
-    [validatePassword, loginPassword, showToast]
-  );
-
   /**
-   * 设置登录密码（弹窗「完成设置」或「更改密码」页提交时调用）
-   * 规范 [11-10]：密码修改后，账号自动保存，带到手机号输入框
+   * 设置登录密码（弹窗「完成设置」调用）→ POST /api/auth/password
+   * 规范 [11-10]：密码修改后，账号自动保存
    */
   const saveLoginPassword = useCallback(
-    (value) => {
-      setLoginPassword(value);
+    async (value) => {
+      if (!validatePassword(value)) return { ok: false };
+      setLoading(true);
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const prev = raw ? JSON.parse(raw) : {};
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...prev, loginPassword: value }));
+        const r = await fetch('/api/auth/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ password: value }),
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok) {
+          showToast(data.message || '密码设置失败');
+          return { ok: false, msg: data.message };
+        }
+        if (data.user) setUser(data.user);
+        return { ok: true };
       } catch {
-        /* ignore */
+        showToast('网络异常，请稍后再试');
+        return { ok: false, msg: '网络异常' };
+      } finally {
+        setLoading(false);
       }
     },
-    []
+    [validatePassword, showToast]
   );
 
   /** 完成登录，写入本地登录态 */
-  const completeLogin = useCallback(
-    (extra = {}) => {
-      const finalNickname = nickname || defaultNickname(phone);
-      const nextUser = {
-        phone,
-        nickname: finalNickname,
-        avatar,
-        ...extra,
-      };
-      setUser(nextUser);
-      setNickname(finalNickname);
+  /**
+   * 登录成功后写入前端状态
+   * @param serverUser 后端返回的用户信息
+   */
+  const applySession = useCallback((serverUser) => {
+    if (!serverUser) return;
+    setUser(serverUser);
+    setNickname(serverUser.nickname || defaultNickname(serverUser.phone));
+    setAvatar(serverUser.avatar || null);
+    if (serverUser.phone) setPhone(serverUser.phone);
+  }, []);
+
+  /**
+   * 验证码登录 / 注册
+   * 规范 [11-10]：新账号登录后提示去设置登录密码
+   * @returns {Promise<{ok:boolean, isNewUser?:boolean, needPassword?:boolean}>}
+   */
+  const loginWithCode = useCallback(
+    async (codeValue) => {
+      if (!validatePhone(phone)) return { ok: false };
+      if (!validateCode(codeValue)) return { ok: false };
+      setLoading(true);
       try {
-        // 保留已有字段（如 needPassword），不要整对象覆盖
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const prev = raw ? JSON.parse(raw) : {};
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({ ...prev, user: nextUser, phone, nickname: finalNickname, avatar })
-        );
+        const r = await fetch('/api/auth/login/code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ phone, code: codeValue }),
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok) {
+          setFieldError((e) => ({ ...e, code: data.message || '验证码错误' }));
+          showToast(data.message || '验证码错误');
+          return { ok: false, msg: data.message };
+        }
+        applySession(data.user);
+        setNeedPasswordState(Boolean(data.needPassword));
+        return { ok: true, isNewUser: data.isNewUser, needPassword: data.needPassword };
       } catch {
-        /* ignore */
+        showToast('网络异常，请稍后再试');
+        return { ok: false, msg: '网络异常' };
+      } finally {
+        setLoading(false);
       }
     },
-    [phone, nickname, avatar]
+    [phone, validatePhone, validateCode, showToast, applySession]
   );
 
-  /** 退出登录：清空登录态并回到登录页 */
-  const logout = useCallback(() => {
+  /**
+   * 密码登录
+   */
+  const loginWithPassword = useCallback(
+    async (password) => {
+      if (!validatePhone(phone)) return { ok: false };
+      if (!validatePassword(password)) return { ok: false };
+      setLoading(true);
+      try {
+        const r = await fetch('/api/auth/login/password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ phone, password }),
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok) {
+          setFieldError((e) => ({ ...e, password: data.message || '密码错误' }));
+          showToast(data.message || '密码错误');
+          return { ok: false, msg: data.message, needCodeLogin: data.needCodeLogin };
+        }
+        applySession(data.user);
+        setNeedPasswordState(false);
+        return { ok: true };
+      } catch {
+        showToast('网络异常，请稍后再试');
+        return { ok: false, msg: '网络异常' };
+      } finally {
+        setLoading(false);
+      }
+    },
+    [phone, validatePhone, validatePassword, showToast, applySession]
+  );
+
+  /**
+   * 忘记密码 → 短信验证 → 重置密码
+   * 规范 [11-10]：密码修改后，账号自动保存，带到手机号输入框
+   */
+  const resetPassword = useCallback(
+    async (codeValue, password) => {
+      if (!isValidPhone(phone)) {
+        showToast('请输入正确的手机号码');
+        return { ok: false };
+      }
+      if (!validatePassword(password)) return { ok: false };
+      setLoading(true);
+      try {
+        const r = await fetch('/api/auth/password/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ phone, code: codeValue, password }),
+        });
+        const data = await r.json();
+        if (!r.ok || !data.ok) {
+          setFieldError((e) => ({ ...e, code: data.message || '验证码错误' }));
+          showToast(data.message || '验证码错误');
+          return { ok: false, msg: data.message };
+        }
+        // 改密成功后回到登录页，用新密码登录
+        // （不写入 user 态，否则 LoginPage 会直接跳首页）
+        if (data.phone) setPhone(data.phone);
+        try {
+          await fetch('/api/auth/session', { method: 'POST', credentials: 'include' });
+        } catch { /* ignore */ }
+        setUser(null);
+        return { ok: true };
+      } catch {
+        showToast('网络异常，请稍后再试');
+        return { ok: false, msg: '网络异常' };
+      } finally {
+        setLoading(false);
+      }
+    },
+    [phone, validatePassword, showToast, applySession]
+  );
+
+  /** 退出登录：通知后端销毁会话，清空本地状态并回到登录页 */
+  const logout = useCallback(async () => {
+    try {
+      await fetch('/api/auth/session', { method: 'POST', credentials: 'include' });
+    } catch {
+      /* 后端不可用也照常清本地态 */
+    }
     setUser(null);
     setStep('main');
     setCode('');
     setFieldError({});
     setNeedPassword(false);
     try {
-      // 规范 [11-03]：手机号默认保存 —— 退出登录只清身份，手机号/昵称保留
+      // 规范 [11-03]：手机号默认保存 —— 退出登录只清身份，手机号保留
       const raw = localStorage.getItem(STORAGE_KEY);
       const prev = raw ? JSON.parse(raw) : {};
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ phone: prev.phone || phone, nickname: prev.nickname || nickname })
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ phone: prev.phone || phone }));
     } catch {
       /* ignore */
     }
     // 回到登录页（AuthProvider 在根布局，拿不到 useRouter，这里直接跳转）
     if (typeof window !== 'undefined') window.location.href = '/login';
-  }, [phone, nickname]);
+  }, [phone]);
 
   const value = useMemo(
     () => ({
@@ -282,15 +421,17 @@ export function AuthProvider({ children }) {
       setNickname,
       avatar,
       setAvatar,
-      loginPassword,
       saveLoginPassword,
       validatePassword,
-      validateLoginPassword,
       user,
       needPassword,
       setNeedPassword,
-      completeLogin,
+      applySession,
+      loginWithCode,
+      loginWithPassword,
+      resetPassword,
       logout,
+      loading,
       toast,
       showToast,
       fieldError,
@@ -298,14 +439,14 @@ export function AuthProvider({ children }) {
       validatePhone,
       validateCode,
       sendCode,
-      sentCode,
       hasPassword: Boolean(user?.hasPassword),
     }),
     [
-      step, phone, savePhone, code, nickname, avatar, loginPassword, user, needPassword, setNeedPassword,
-      completeLogin, logout, toast, showToast, fieldError, clearErrors,
-      validatePhone, validateCode, validatePassword, validateLoginPassword,
-      saveLoginPassword, sendCode, sentCode,
+      step, phone, savePhone, code, nickname, avatar, user, needPassword, setNeedPassword, loading,
+      applySession, loginWithCode, loginWithPassword, resetPassword,
+      logout, toast, showToast, fieldError, clearErrors,
+      validatePhone, validateCode, validatePassword,
+      saveLoginPassword, sendCode,
     ]
   );
 

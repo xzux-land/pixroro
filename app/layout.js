@@ -1,4 +1,5 @@
 import './globals.css';
+import './design-home.css';
 import { AuthProvider } from '../components/auth/AuthContext';
 import { MessageProvider } from '../components/MessageProvider';
 

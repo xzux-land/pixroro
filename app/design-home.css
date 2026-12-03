@@ -1,0 +1,225 @@
+/* ==========================================================
+   首页视觉稿还原（导航收起态）
+   素材来自 Figma 设计稿裁切，几何按 1654×1495.5 画板比例还原
+   字号按设计稿 1654px 基准校准（在 1440 视口下等比缩小）
+   ========================================================== */
+
+/* 收起态侧栏：只留线性图标，与设计稿一致 */
+.page-frame .sidebar.is-collapsed .logo-mark { display: none; }
+.page-frame .sidebar.is-collapsed .nav-icon { font-size: 16px; color: #8b8f99; }
+.page-frame .sidebar.is-collapsed .sidebar-head { justify-content: center; }
+
+/* ---------- 顶部栏 ---------- */
+.dh-topbar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 22px;
+  background: #fff;
+  border-bottom: 1px solid #f0f1f4;
+  position: relative;
+  z-index: 30;
+}
+.dh-topbar .search-wrap { width: 400px; flex: 0 0 400px; }
+.dh-topbar .search-box {
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background: #f5f6f8;
+  padding: 0 16px;
+  gap: 9px;
+}
+.dh-topbar .search-box.focused {
+  background: #f0f1f5;
+  border-color: transparent;
+  box-shadow: none;
+}
+.dh-topbar .search-icon { font-size: 14px; color: #a5a9b4; }
+.dh-topbar .search-input { font-size: 13px; }
+.dh-topbar .search-input::placeholder { color: #a5a9b4; }
+.dh-topbar .search-submit { display: none; }
+
+.dh-top-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+.dh-creator { font-size: 13px; color: #4a4f5c; }
+.dh-creator:hover { color: #1c1c1c; }
+.dh-msg {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid #e3e5ea; background: #fff;
+  display: grid; place-items: center;
+  font-size: 13px; color: #7a7f8b;
+}
+.dh-user { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: block; }
+.dh-user img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 内容容器 ---------- */
+.dh-content { padding: 16px 18px 46px; }
+
+/* ---------- Banner ---------- */
+.dh-banner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 823 / 219;
+  border-radius: 12px;
+  overflow: hidden;
+  background: url('/design/banner.png') center center / cover no-repeat;
+}
+.dh-banner-dots {
+  position: absolute; left: 14px; bottom: 13px;
+  display: flex; gap: 4px; z-index: 3;
+}
+.dh-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(60, 60, 60, 0.35); padding: 0;
+}
+.dh-dot.active { background: #333; width: 7px; height: 7px; margin-top: -1px; }
+.dh-banner-arrows {
+  /* 紧贴白色文案卡左侧，与设计稿一致；同时盖住裁图里原有的箭头 */
+  position: absolute; right: 44%; bottom: 13px;
+  display: flex; gap: 6px; z-index: 3;
+}
+.dh-arrow {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 20px; line-height: 1;
+  padding: 0 0 2px;
+}
+.dh-arrow.light { background: #fff; color: #333; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.dh-arrow.dark { background: #1c1c1c; color: #fff; }
+
+/* 白卡片尺寸对齐设计稿：x 57%~100%、y 66%~100%，
+   恰好完整覆盖裁图里原有的白卡片，避免露出双层白边 */
+.dh-banner-card {
+  position: absolute; right: 0; bottom: 0;
+  width: 43%; min-width: 380px;
+  height: 34%; min-height: 112px;
+  background: #fff;
+  border-radius: 14px 0 0 0;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 16px 22px 16px 28px;
+  box-shadow: -6px -6px 24px rgba(0, 0, 0, 0.04);
+}
+.dh-banner-text {
+  font-size: clamp(19px, 1.7vw, 30px);
+  font-weight: 700; line-height: 1.36; color: #1b1b1b;
+  letter-spacing: -0.5px; white-space: nowrap;
+}
+.dh-banner-btn {
+  flex: 0 0 auto;
+  border: 1px solid #d9dbe1; border-radius: 22px;
+  padding: 9px 17px; font-size: 13px; color: #222;
+  background: #fff; white-space: nowrap;
+}
+.dh-banner-btn:hover { border-color: #1c1c1c; }
+
+/* ---------- 双栏行 ---------- */
+.dh-row {
+  display: grid;
+  grid-template-columns: 61fr 36fr;
+  gap: 22px;
+  margin-top: 26px;
+}
+.dh-sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.dh-sec-title { font-size: 15px; font-weight: 700; color: #1c1c1c; }
+.dh-sec-arrow { font-size: 21px; color: #9aa0ac; line-height: 1; }
+
+/* 艺术家卡片 */
+.dh-artists { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.dh-artist {
+  background: #f5f6f8; border-radius: 11px;
+  padding: 10px 10px 11px; text-align: center;
+  display: flex; flex-direction: column;
+}
+.dh-artist-cover {
+  width: 100%; height: 76px; object-fit: cover; border-radius: 8px;
+  display: block;
+}
+.dh-artist-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 3px solid #b9a6f7; object-fit: cover;
+  margin: -21px auto 0; position: relative; z-index: 2;
+  background: #fff;
+}
+.dh-artist-name { margin-top: 8px; font-size: 14px; font-weight: 700; color: #222; }
+.dh-artist-tags { margin-top: 4px; font-size: 11px; color: #a2a7b2; }
+.dh-artist-stats {
+  display: flex; justify-content: space-around; margin: 12px 0 11px;
+}
+.dh-artist-stats div { display: flex; flex-direction: column; gap: 2px; }
+.dh-artist-stats b { font-size: 18px; font-weight: 700; color: #222; line-height: 1.1; }
+.dh-artist-stats span { font-size: 10px; color: #a2a7b2; }
+.dh-follow {
+  margin-top: auto; height: 33px; width: 100%;
+  border-radius: 18px; background: #1c1c1c; color: #fff;
+  font-size: 13px; letter-spacing: 1px;
+}
+.dh-follow:hover { background: #333; }
+.dh-follow.done { background: #e8e9ed; color: #7a7f8b; }
+
+/* 素材组合卡片 */
+.dh-combos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.dh-combo { display: block; }
+.dh-combo img {
+  width: 100%; aspect-ratio: 142 / 90; object-fit: cover;
+  border-radius: 10px; display: block;
+}
+.dh-combo-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 9px; font-size: 11px; color: #8b8f99;
+}
+.dh-combo-author { display: flex; align-items: center; gap: 5px; }
+.dh-combo-author i, .dh-work-author i {
+  width: 15px; height: 15px; border-radius: 50%; display: inline-block;
+  background: linear-gradient(135deg, #ffb26b, #ff7a59);
+  flex: 0 0 15px;
+}
+.dh-combo-tag { color: #a2a7b2; }
+.dh-combo-title { margin-top: 5px; font-size: 14px; font-weight: 700; color: #222; }
+
+/* ---------- Tab / 筛选 / 素材卡 ---------- */
+.dh-divider { height: 1px; background: #eceef1; margin: 28px 0 0; }
+.dh-tabs { display: flex; gap: 26px; padding: 18px 0 15px; }
+.dh-tab {
+  position: relative; font-size: 15px; color: #9aa0ac; padding: 0 0 10px;
+}
+.dh-tab.active { color: #1c1c1c; font-weight: 700; }
+.dh-tab.active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px; background: #1c1c1c; border-radius: 2px;
+}
+.dh-filters { display: flex; gap: 9px; margin-bottom: 16px; }
+.dh-pill {
+  border-radius: 17px; padding: 7px 16px;
+  font-size: 12px; color: #6a6f7b; background: #f5f6f8;
+}
+.dh-pill.active { background: #1c1c1c; color: #fff; }
+
+.dh-works { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.dh-work { display: block; min-width: 0; }
+.dh-work img {
+  width: 100%; aspect-ratio: 156 / 111; object-fit: cover;
+  border-radius: 10px; display: block;
+}
+.dh-work-author {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 9px; font-size: 11px; color: #5c616d;
+}
+.dh-badge {
+  margin-left: auto; font-size: 10px; color: #6f5df6;
+  background: #f0edff; border-radius: 5px; padding: 2px 6px;
+}
+.dh-work-cat { margin-top: 4px; font-size: 11px; color: #a8adb8; }
+.dh-work-foot {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 6px; margin-top: 7px;
+}
+.dh-work-title { font-size: 14px; font-weight: 600; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-work-price { font-size: 17px; font-weight: 700; color: #1c1c1c; white-space: nowrap; }

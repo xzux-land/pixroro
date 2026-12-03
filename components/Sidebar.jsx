@@ -24,8 +24,8 @@ const groups = [
   },
 ];
 
-export default function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+export default function Sidebar({ defaultCollapsed = false }) {
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
   // 收起瞬间锁住 hover 展开，否则鼠标还停在侧栏上会立刻被 :hover 重新撑开，看起来「没变化」
   const [hoverLocked, setHoverLocked] = useState(false);
   const [activeKey, setActiveKey] = useState(null);

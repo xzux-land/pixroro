@@ -7,8 +7,7 @@
  *
  * 三种状态（step）：
  *   main   手机号登录   标题 + 「手机号登录」标签 + 手机号 + 验证码/获取验证码
- *                      + 「登录/注册」按钮（3D IP 形象浮在按钮上）
- *                      + 「手机密码登录」切换入口
+ *                      + 「登录/注册」按钮 + 「手机密码登录」切换入口
  *   pwd    手机密码登录 标题 + 「手机密码登录」标签 + 手机号 + 密码（带眼睛图标）
  *                      + 「登录」按钮 + 底部「手机验证码登录」/「忘记密码」
  *   reset  更改密码     标题 + 「更改密码」标签 + 手机号（已带出）+ 验证码/获取验证码
@@ -46,19 +45,6 @@ function TopBanner({ text }) {
         </svg>
       </span>
       <span>{text}</span>
-    </div>
-  );
-}
-
-/**
- * 3D IP 形象（设计稿：浮在「登录/注册」按钮上，左下角出界）
- * 原型用渐变头像占位
- */
-function IpAvatar() {
-  return (
-    <div className="lg-ip" aria-hidden="true">
-      <div className="lg-ip-head" />
-      <div className="lg-ip-body" />
     </div>
   );
 }
@@ -186,12 +172,9 @@ function PhoneCodeStep({ onNext, onSwitch }) {
 
       {hint && <div className="lg-code-hint">演示环境验证码：{hint}</div>}
 
-      <div className="lg-btn-ip">
-        <button type="button" className="lg-primary" onClick={submit}>
-          登录/注册
-        </button>
-        <IpAvatar />
-      </div>
+      <button type="button" className="lg-primary" onClick={submit}>
+        登录/注册
+      </button>
 
       {/* 切换到手机密码登录 */}
       <div className="lg-switch-row">

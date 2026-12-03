@@ -891,42 +891,6 @@ input, select { font-family: inherit; outline: none; }
 .lg-eye-btn:hover { color: #4a5165; }
 .lg-eye { display: block; }
 
-/* -------- 3D IP 形象（浮在「登录/注册」按钮上） -------- */
-.lg-btn-ip {
-  position: relative;
-  margin-top: 47px;
-}
-.lg-btn-ip .lg-primary { margin-top: 0; }
-
-.lg-ip {
-  position: absolute;
-  left: 26%;
-  bottom: -30px;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(150deg, #f3f6fb, #dde5f0);
-  border: 2px solid #fff;
-  box-shadow: 0 6px 18px rgba(30, 40, 70, 0.18);
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-}
-.lg-ip-head {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  background: linear-gradient(140deg, #ffb26b, #ff7a59);
-  position: absolute;
-  top: 8px;
-}
-.lg-ip-body {
-  width: 38px; height: 24px;
-  border-radius: 20px 20px 0 0;
-  background: linear-gradient(140deg, #7c6cf6, #5a4ff3);
-  position: absolute;
-  bottom: 0;
-}
-
 /* -------- 切换登录方式 / 忘记密码 -------- */
 .lg-switch-row {
   margin-top: 133px;

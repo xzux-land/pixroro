@@ -2,12 +2,10 @@
 
 import { assets, followAssets } from '../lib/mock';
 
-export default function Waterfall({ tab = 'hot', onTabChange = () => {}, hideTabs = false, excludeFeatured = false, recommendation = 0, addedAuthor }) {
+export default function Waterfall({ tab = 'hot', onTabChange = () => {}, hideTabs = false, addedAuthor }) {
   const list = tab === 'follow'
     ? [...assets.filter(asset => asset.author === addedAuthor), ...followAssets]
-    : assets.filter(asset => !excludeFeatured || !asset.image).sort((a, b) => (
-      recommendation ? b.likes - a.likes : b.id - a.id
-    ));
+    : assets;
 
   return (
     <>

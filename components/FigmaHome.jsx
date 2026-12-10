@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import SearchBox from './SearchBox';
 import Sidebar from './Sidebar';
-import TopBar from './TopBar';
 import Waterfall from './Waterfall';
 import { featuredCollections, featuredWorks } from '../lib/mock';
 import styles from './FigmaHome.module.css';
@@ -56,6 +56,7 @@ export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchR
   const [slide, setSlide] = useState(0);
   const [recommendation, setRecommendation] = useState(0);
   const [isFollowing, setFollowing] = useState(false);
+  const [showMessages, setShowMessages] = useState(false);
   const slides = ['Eb996Ee0E6Ed4728Af9C2C942C64Bc8D2', 'Frame1135', 'Frame1137', 'Frame1138'];
   const cards = recommendation ? [...featuredWorks].reverse() : featuredWorks;
 
@@ -63,9 +64,19 @@ export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchR
     <div className={`page-frame ${styles.page}`}>
       <Sidebar />
       <main className={styles.main}>
-        <div className={styles.header}>
-          <TopBar active="home" onSearch={onSearch} keyword={keyword} avatar={<Picture name="151" className={styles.profile} />} />
-        </div>
+        <header className={styles.header}>
+          <SearchBox placeholder="搜索" onSearch={onSearch} externalKeyword={keyword} />
+          <div className={styles.account}>
+            <Link className={styles.pill} href={market('', 'designer')}>创作者入驻</Link>
+            <Picture name="Vector1" />
+            <button type="button" aria-label="消息" aria-expanded={showMessages}
+              onClick={() => setShowMessages(open => !open)}>
+              <Picture name="Message" />
+            </button>
+            {showMessages && <div className={styles.messages} role="status">暂无消息</div>}
+            <Picture name="151" className={styles.profile} alt="用户头像" />
+          </div>
+        </header>
         {keyword ? searchResults : <>
           <section className={styles.hero} aria-label="精选作品">
             <Picture className={styles.heroArt} name={slides[slide]} />
@@ -86,7 +97,7 @@ export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchR
             <section>
               <SectionTitle href={market('', 'designer')}>热门艺术家</SectionTitle>
               <div className={styles.artists}>
-                {[0, 1, 2, 3].map((card) => <article className={styles.artist} key={card}>
+                {[0, 1, 2].map((card) => <article className={styles.artist} key={card}>
                   <div className={styles.artistTiles}><Picture name="Image" /><Picture name="Image" /><Picture name="Image1" /></div>
                   <Picture name="152" className={styles.artistAvatar} />
                   <Link href={market('tranmautritam', 'designer')}><strong>tranmautritam</strong></Link>
@@ -124,7 +135,6 @@ export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchR
                   <div className={styles.productInfo}><span><small>{type}</small><strong>{title}</strong></span><b>¥{price}.00</b></div>
                 </Link>)}
               </div>
-              <Waterfall hideTabs excludeFeatured recommendation={recommendation} />
             </>}
           </section>
         </>}

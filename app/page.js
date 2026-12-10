@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import FigmaHome from '../components/FigmaHome';
-import Waterfall from '../components/Waterfall';
 import { assets } from '../lib/mock';
 
 export default function Home() {
@@ -29,7 +28,6 @@ export default function Home() {
       onSearch={setKeyword}
       tab={wfTab}
       onTabChange={setWfTab}
-      following={<Waterfall tab={wfTab} onTabChange={setWfTab} hideTabs />}
       searchResults={
             <>
               <div className="result-bar">
@@ -44,6 +42,7 @@ export default function Home() {
                   {results.map((a) => (
                     <div className="mk-card" key={a.id}>
                       <div className="mk-cover" style={{ background: a.gradient }}>
+                        {a.image && <img src={'/figma/' + a.image} alt="" />}
                         <span className="mk-badge">{a.type}</span>
                       </div>
                       <div className="mk-body">

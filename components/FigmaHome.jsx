@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import SearchBox from './SearchBox';
 import Sidebar from './Sidebar';
+import TopBar from './TopBar';
+import Waterfall from './Waterfall';
+import { featuredCollections, featuredWorks } from '../lib/mock';
 import styles from './FigmaHome.module.css';
 
 const art = {
@@ -43,19 +45,6 @@ function Picture({ name, alt = '', ...props }) {
   return <img src={'/figma/' + art[name]} alt={alt} {...props} />;
 }
 
-const featured = [
-  ['Frame1135', '沈青禾', '插画｜非独家 · 原创', '树间生活', '249', false],
-  ['Frame1153', '@randomdash', '角色｜独家 · 原创', '星际机械伙伴', '620', true],
-  ['Frame1136', '@elnafrederick', '角色｜独家 · 原创', '暗夜精灵', '299', false],
-  ['Frame1137', '@elnafrederick', '场景｜独家 · 原创', '枫林秘境', '499', true],
-  ['Frame1138', '@elnafrederick', '插画｜非独家 · 原创', '月下山野', '199', true],
-];
-
-const collections = [
-  ['Frame1150', 'Frame1151', '萌趣机械伙伴', '角色合集'],
-  ['Frame1152', 'Frame1153', '未来机甲星球', 'IP合集'],
-];
-
 const market = (title = '', from = '') =>
   '/market?' + new URLSearchParams({ q: title, from });
 
@@ -63,26 +52,20 @@ function SectionTitle({ children, href }) {
   return <h2 className={styles.heading}>{children}<Link href={href} aria-label={'查看更多' + children}><Picture name="IconsChevronRight" /></Link></h2>;
 }
 
-export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchResults, following }) {
+export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchResults }) {
   const [slide, setSlide] = useState(0);
   const [recommendation, setRecommendation] = useState(0);
   const [isFollowing, setFollowing] = useState(false);
   const slides = ['Eb996Ee0E6Ed4728Af9C2C942C64Bc8D2', 'Frame1135', 'Frame1137', 'Frame1138'];
-  const cards = recommendation ? [...featured].reverse() : featured;
+  const cards = recommendation ? [...featuredWorks].reverse() : featuredWorks;
 
   return (
-    <div className={styles.page}>
+    <div className={`page-frame ${styles.page}`}>
       <Sidebar />
       <main className={styles.main}>
-        <header className={styles.header}>
-          <SearchBox onSearch={onSearch} externalKeyword={keyword} placeholder="搜索" />
-          <div className={styles.account}>
-            <Link className={styles.pill} href={market('', 'designer')}>创作者入驻</Link>
-            <Picture name="Vector1" />
-            <Link href="/?tab=follow" onClick={() => onTabChange('follow')} aria-label="消息"><Picture name="Message" /></Link>
-            <Picture name="151" className={styles.profile} />
-          </div>
-        </header>
+        <div className={styles.header}>
+          <TopBar active="home" onSearch={onSearch} keyword={keyword} avatar={<Picture name="151" className={styles.profile} />} />
+        </div>
         {keyword ? searchResults : <>
           <section className={styles.hero} aria-label="精选作品">
             <Picture className={styles.heroArt} name={slides[slide]} />
@@ -116,7 +99,7 @@ export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchR
             <section>
               <SectionTitle href={market('', 'collection')}>最受欢迎的素材组合</SectionTitle>
               <div className={styles.collections}>
-                {collections.map(([cover, detail, title, type]) => <Link key={title} className={styles.collection} href={market(title, 'collection')}>
+                {featuredCollections.map(({ covers: [cover, detail], title, type }) => <Link key={title} className={styles.collection} href={market(title, 'collection')}>
                   <div className={styles.collectionTiles}><Picture name={cover} /><Picture name={detail} /><strong>+4</strong></div>
                   <div className={styles.byline}><Picture name="152" /><span>@tranmautritam</span></div>
                   <div className={styles.collectionTitle}><strong>{title}</strong><small>{type}</small></div>
@@ -130,17 +113,18 @@ export default function FigmaHome({ keyword, onSearch, tab, onTabChange, searchR
               <button aria-pressed={tab === 'hot'} onClick={() => onTabChange('hot')}>热门素材</button>
               <button aria-pressed={tab === 'follow'} onClick={() => onTabChange('follow')}>我的关注</button>
             </div>
-            {tab === 'follow' ? following : <>
+            {tab === 'follow' ? <Waterfall tab="follow" hideTabs addedAuthor={isFollowing ? 'tranmautritam' : undefined} /> : <>
               <div className={styles.filters}>
                 {['首页推荐', '为你推荐'].map((label, i) => <button key={label} aria-pressed={i === recommendation} onClick={() => setRecommendation(i)}>{label}</button>)}
               </div>
               <div className={styles.products}>
                 {cards.map(([cover, author, type, title, price, verified]) => <Link className={styles.product} key={title} href={market(title)}>
-                  <Picture name={cover} className={styles.productCover} />
+                  <img src={'/figma/' + cover} className={styles.productCover} alt="" />
                   <div className={styles.byline}><Picture name="Avatar" /><span>{author}</span>{verified && <small className={styles.verified}>已存证</small>}</div>
                   <div className={styles.productInfo}><span><small>{type}</small><strong>{title}</strong></span><b>¥{price}.00</b></div>
                 </Link>)}
               </div>
+              <Waterfall hideTabs excludeFeatured recommendation={recommendation} />
             </>}
           </section>
         </>}

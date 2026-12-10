@@ -2,8 +2,12 @@
 
 import { assets, followAssets } from '../lib/mock';
 
-export default function Waterfall({ tab = 'hot', onTabChange = () => {}, hideTabs = false }) {
-  const list = tab === 'hot' ? assets : followAssets;
+export default function Waterfall({ tab = 'hot', onTabChange = () => {}, hideTabs = false, excludeFeatured = false, recommendation = 0, addedAuthor }) {
+  const list = tab === 'follow'
+    ? [...assets.filter(asset => asset.author === addedAuthor), ...followAssets]
+    : assets.filter(asset => !excludeFeatured || !asset.image).sort((a, b) => (
+      recommendation ? b.likes - a.likes : b.id - a.id
+    ));
 
   return (
     <>
@@ -19,6 +23,7 @@ export default function Waterfall({ tab = 'hot', onTabChange = () => {}, hideTab
         {list.map((a) => (
           <div className="wf-card" key={a.id}>
             <div className="wf-cover" style={{ height: a.height, background: a.gradient }}>
+              {a.image && <img src={'/figma/' + a.image} alt="" />}
               <span className="wf-type">{a.type}</span>
             </div>
             <div className="wf-body">

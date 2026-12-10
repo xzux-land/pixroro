@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import SearchBox from '../../components/SearchBox';
 import Sidebar from '../../components/Sidebar';
 import TopBar from '../../components/TopBar';
-import { assets, filterLabels, filterOptions, marketTabs, tabToTypes } from '../../lib/mock';
+import { assets, featuredCollections, filterLabels, filterOptions, marketTabs, tabToTypes } from '../../lib/mock';
 
 const DEFAULTS = {
   sort: '最新发布',
@@ -24,16 +24,28 @@ const budgetMatch = (price, budget) => {
   return true;
 };
 
+const directoryNames = {
+  collection: '组合列表',
+  designer: '设计师列表',
+};
+
+const designers = [...new Set(assets.map(asset => asset.author))].map(title => ({ title }));
+
 export default function MarketClient({ from, q }) {
   const [tab, setTab] = useState('全部素材');
-  const [keyword, setKeyword] = useState('');
+  const directoryName = directoryNames[from];
+  const isDirectory = Boolean(directoryName && !q);
+  const [keyword, setKeyword] = useState(directoryName ? '' : q);
   const [filters, setFilters] = useState(DEFAULTS);
 
   const setFilter = (key, value) => setFilters((f) => ({ ...f, [key]: value }));
 
-  // 组合 / 设计师列表页：按来源预过滤（组合详情页本期不开发）
   const base = useMemo(() => {
     if (from === 'designer' && q) return assets.filter((a) => a.author === q);
+    if (from === 'collection' && q) {
+      const works = featuredCollections.find(collection => collection.title === q)?.works ?? [];
+      return assets.filter(asset => works.includes(asset.title));
+    }
     return assets;
   }, [from, q]);
 
@@ -57,26 +69,23 @@ export default function MarketClient({ from, q }) {
     return r;
   }, [base, tab, keyword, filters]);
 
-  const fromTitle =
-    from === 'designer' ? `设计师 · ${q} 的作品列表` :
-    from === 'collection' ? `组合 · ${q} 的素材列表` : '';
+  const title = isDirectory ? directoryName : directoryName ? q : '素材市场';
+  const directoryItems = (from === 'collection' ? featuredCollections : designers).filter(
+    entry => entry.title.toLowerCase().includes(keyword.toLowerCase()),
+  );
 
   return (
     <div className="page-frame">
       <Sidebar />
       <div className="main">
-        <TopBar active="market" showSearch={false} />
+        <TopBar active={from === 'collection' ? 'inspire' : from === 'designer' ? 'creator' : 'market'} showSearch={false} />
 
         <div className="content">
-          <div className="market-title">素材市场</div>
-          <div className="market-desc">
-            支持按标签、排序状态、授权属性、预算属性、露出位置、设计师类型与排单期筛选
-          </div>
+          <h1 className="market-title">{title}</h1>
 
-          {fromTitle && (
+          {directoryName && q && (
             <div className="from-banner">
-              {fromTitle}
-              <Link href="/market">返回全部素材</Link>
+              <Link href={'/market?from=' + from}>返回{directoryName}</Link>
             </div>
           )}
 
@@ -85,16 +94,28 @@ export default function MarketClient({ from, q }) {
             <SearchBox
               onSearch={setKeyword}
               externalKeyword={keyword}
-              placeholder="在素材市场中搜索…"
+              placeholder={isDirectory ? `搜索${from === 'collection' ? '组合' : '设计师'}…` : '搜索素材…'}
             />
           </div>
 
-          {/* 首期预设 5 个标签页 */}
+          {isDirectory ? (
+            <div className="market-grid">
+              {directoryItems.map(entry => (
+                <Link key={entry.title} className="mk-card mk-body"
+                  href={'/market?' + new URLSearchParams({ from, q: entry.title })}>
+                  <strong className="mk-title">{entry.title}</strong>
+                  {entry.type && <span className="mk-tag">{entry.type}</span>}
+                </Link>
+              ))}
+              {!directoryItems.length && <p>暂无匹配结果</p>}
+            </div>
+          ) : <>
           <div className="market-tabs">
             {marketTabs.map((t) => (
               <button
                 key={t}
                 className={`mtab ${tab === t ? 'active' : ''}`}
+                aria-pressed={tab === t}
                 onClick={() => setTab(t)}
               >
                 {t}
@@ -106,8 +127,8 @@ export default function MarketClient({ from, q }) {
           <div className="filter-bar">
             {Object.keys(DEFAULTS).map((key) => (
               <div className="filter-item" key={key}>
-                <label>{filterLabels[key]}</label>
-                <select value={filters[key]} onChange={(e) => setFilter(key, e.target.value)}>
+                <label htmlFor={'filter-' + key}>{filterLabels[key]}</label>
+                <select id={'filter-' + key} value={filters[key]} onChange={(e) => setFilter(key, e.target.value)}>
                   {filterOptions[key].map((o) => (
                     <option key={o} value={o}>{o}</option>
                   ))}
@@ -132,6 +153,7 @@ export default function MarketClient({ from, q }) {
               {list.map((a) => (
                 <div className="mk-card" key={a.id}>
                   <div className="mk-cover" style={{ background: a.gradient }}>
+                    {a.image && <img src={'/figma/' + a.image} alt="" />}
                     <span className="mk-badge">{a.type}</span>
                   </div>
                   <div className="mk-body">
@@ -157,6 +179,7 @@ export default function MarketClient({ from, q }) {
               <div className="empty-hint">当前筛选条件下没有素材，试试调整标签或筛选条件</div>
             </div>
           )}
+          </>}
         </div>
       </div>
     </div>

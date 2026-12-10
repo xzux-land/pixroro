@@ -1,14 +1,14 @@
 .page { display:flex; min-height:100vh; max-width:2360px; margin:auto; background:white; color:#1c1c1c; }
 .main { flex:1; min-width:0; padding:55px 43px 24px 5px; }
-.header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; gap:16px; }
-.header :global(.search-wrap) { width:min(420px, 45vw); }
+.header { margin-bottom:24px; }
+.header :global(.topbar) { position:relative; padding:0; gap:20px; }
+.header :global(.top-right) { min-width:0; }
+.header :global(.search-wrap) { width:clamp(150px, 22vw, 420px); min-width:0; }
 .header :global(.search-box) { height:44px; background:#f4f4f4; border-radius:24px; border-color:transparent; }
 .header :global(.search-box:not(.focused) .search-submit) { display:none; }
 .header :global(.search-input) { background:transparent; }
 .header :global(.search-icon) { background:url('/figma/09e1bb4f376ac39f.svg') center / 18px no-repeat; color:transparent; }
 
-.account { display:flex; align-items:center; gap:24px; }
-.account a img { display:block; }
 .profile { width:48px; height:48px; border-radius:50%; background:#cceff4; }
 .pill { border:1px solid #1c1c1c1a; padding:11px 32px; border-radius:24px; white-space:nowrap; display:inline-flex; align-items:center; gap:8px; }
 .hero { position:relative; aspect-ratio:1806/486; min-height:280px; }
@@ -71,17 +71,5 @@
   .discovery { grid-template-columns:1fr; margin:24px 0; }
   .collections { max-width:700px; }
   .products { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-@media (max-width:700px) {
-  .main { padding:12px; }
-  .account { gap:8px; }
-  .account .pill,.account > img:not(.profile) { display:none; }
-  .profile { width:36px; height:36px; }
-  .hero { display:flex; flex-direction:column; gap:12px; min-height:0; aspect-ratio:auto; }
-  .heroArt { position:static; width:100%; height:auto; mask:none; border-radius:20px; }
-  .controls { position:static; order:2; }
-  .heroText { position:static; width:100%; height:auto; padding:0; }
-  .artists,.products { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .productInfo { align-items:flex-start; flex-direction:column; }
 }
 

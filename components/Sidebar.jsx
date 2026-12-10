@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import styles from './Sidebar.module.css';
 
 const groups = [
@@ -19,6 +20,18 @@ function Icon({ file }) {
 }
 
 export default function Sidebar() {
+  return <Suspense fallback={<SidebarNavigation />}><ActiveSidebar /></Suspense>;
+}
+
+function ActiveSidebar() {
+  const pathname = usePathname();
+  const from = useSearchParams().get('from');
+  const active = pathname === '/' ? '/' :
+    from === 'collection' || from === 'designer' ? '/market?from=' + from : '/market';
+  return <SidebarNavigation active={active} />;
+}
+
+function SidebarNavigation({ active }) {
   const [pinned, setPinned] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [expanded, setExpanded] = useState([true, true]);
@@ -44,7 +57,7 @@ export default function Sidebar() {
       </button>
     </header>
     <nav aria-label="主导航" className={styles.nav}>
-      <Link href="/" aria-label="首页"><Icon file="9b5e7cd52cd821c1" />{open && '首页'}</Link>
+      <Link href="/" aria-label="首页" aria-current={active === '/' ? 'page' : undefined}><Icon file="9b5e7cd52cd821c1" />{open && '首页'}</Link>
       <button aria-label="发布" onClick={() => setPublishNotice(!publishNotice)}><Icon file="17f49ebd0c83962d" />{open && '发布'}</button>
       {publishNotice && <p className="nav-toast" role="status">发布功能暂未开放</p>}
       {groups.map(({ title, icon, links }, i) => <div className={styles.group} key={title}>
@@ -52,7 +65,7 @@ export default function Sidebar() {
           <Icon file={icon} />{open && <>{title}<span className={styles.chevron} data-expanded={expanded[i]}><Icon file="4bc94b77b63323cc" /></span></>}
         </button>
         {open && expanded[i] && <div className={styles.children}>
-          {links.map(([label, file, href]) => <Link key={label} href={href}><Icon file={file} />{label}</Link>)}
+          {links.map(([label, file, href]) => <Link key={label} href={href} aria-current={active === href ? 'page' : undefined}><Icon file={file} />{label}</Link>)}
         </div>}
       </div>)}
     </nav>

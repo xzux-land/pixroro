@@ -1,13 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import Banner from '../components/Banner';
-import CreatorList from '../components/CreatorList';
-import Sidebar from '../components/Sidebar';
-import TopBar from '../components/TopBar';
+import FigmaHome from '../components/FigmaHome';
 import Waterfall from '../components/Waterfall';
-import { assets, collections } from '../lib/mock';
+import { assets } from '../lib/mock';
 
 export default function Home() {
   const [keyword, setKeyword] = useState('');
@@ -28,33 +24,13 @@ export default function Home() {
   }, [keyword]);
 
   return (
-    <div className="page-frame">
-      <Sidebar />
-      <div className="main">
-        <TopBar active="home" onSearch={setKeyword} keyword={keyword} />
-
-        <div className="content">
-          <div className="hero-row">
-            <Banner />
-            <div className="combo-col">
-              <div className="combo-col-title">热门组合 · 点击查看列表</div>
-              {collections.map((c) => (
-                <Link
-                  key={c.id}
-                  className="combo-card"
-                  style={{ background: c.gradient }}
-                  href={`/market?from=collection&q=${encodeURIComponent(c.title)}`}
-                >
-                  <div className="combo-title">{c.title}</div>
-                  <div className="combo-count">{c.count} 个素材 · 进入列表 →</div>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <CreatorList />
-
-          {keyword ? (
+    <FigmaHome
+      keyword={keyword}
+      onSearch={setKeyword}
+      tab={wfTab}
+      onTabChange={setWfTab}
+      following={<Waterfall tab={wfTab} onTabChange={setWfTab} hideTabs />}
+      searchResults={
             <>
               <div className="result-bar">
                 <span>「<strong>{keyword}</strong>」的搜索结果 · 共 {results.length} 个素材</span>
@@ -88,20 +64,7 @@ export default function Home() {
                 </div>
               )}
             </>
-          ) : (
-            <>
-              <div className="section-head">
-                <div>
-                  <span className="section-title">推荐素材</span>
-                  <span className="section-sub">瀑布流展示热门素材与关注列表</span>
-                </div>
-                <Link href="/market" className="section-more">进入素材市场 →</Link>
-              </div>
-              <Waterfall tab={wfTab} onTabChange={setWfTab} />
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+      }
+    />
   );
 }

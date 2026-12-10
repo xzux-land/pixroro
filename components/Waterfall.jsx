@@ -2,19 +2,19 @@
 
 import { assets, followAssets } from '../lib/mock';
 
-export default function Waterfall({ tab = 'hot', onTabChange = () => {} }) {
+export default function Waterfall({ tab = 'hot', onTabChange = () => {}, hideTabs = false }) {
   const list = tab === 'hot' ? assets : followAssets;
 
   return (
     <>
-      <div className="tabs">
+      {!hideTabs && <div className="tabs">
         <button className={`tab ${tab === 'hot' ? 'active' : ''}`} onClick={() => onTabChange('hot')}>
           热门素材
         </button>
         <button className={`tab ${tab === 'follow' ? 'active' : ''}`} onClick={() => onTabChange('follow')}>
           关注列表
         </button>
-      </div>
+      </div>}
       <div className="waterfall">
         {list.map((a) => (
           <div className="wf-card" key={a.id}>
